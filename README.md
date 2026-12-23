@@ -9,7 +9,8 @@ Estimate a film's revenue after release from budget, runtime, language, genres, 
 ├── README.md
 ├── requirements.txt
 ├── data/
-│   └── README.md
+│   ├── README.md
+│   └── movies_selected_columns.csv
 └── notebooks/
     └── Movie_Revenue_Preprocessing_and_XGBoost.ipynb
 ```
@@ -29,7 +30,7 @@ python -m pip install -r requirements.txt
 jupyter lab
 ```
 
-Place the original CSV at `data/movies_selected_columns.csv`. See [the data instructions](data/README.md) for the expected schema. Open [the notebook](notebooks/Movie_Revenue_Preprocessing_and_XGBoost.ipynb), select the environment's Python kernel, and run all cells in order. Grid search and cross-validation may take several minutes.
+The repository includes [the input CSV](data/movies_selected_columns.csv). See [the data notes](data/README.md) for its schema. Open [the notebook](notebooks/Movie_Revenue_Preprocessing_and_XGBoost.ipynb), select the environment's Python kernel, and run all cells in order. Grid search and cross-validation may take several minutes.
 
 ## Workflow
 
