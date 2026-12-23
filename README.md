@@ -1,54 +1,42 @@
-# Movie Revenue Prediction with XGBoost
+# Movie Revenue Dataset Preparation
 
-Estimate a film's revenue after release from budget, runtime, language, genres, release date, text descriptions, and audience signals. The notebook trains on log revenue and reports error in both log units and US dollars.
+[full.ipynb](notebooks/full.ipynb) combines four movie datasets into a single dataset for downstream revenue analysis. It standardizes identifiers and column names, merges overlapping records, removes duplicates, and normalizes list fields.
 
-## Repository structure
+## Inputs
 
-```text
-.
-├── README.md
-├── requirements.txt
-├── data/
-│   ├── README.md
-│   └── movies_selected_columns.csv
-└── notebooks/
-    └── Movie_Revenue_Preprocessing_and_XGBoost.ipynb
-```
+| Source | Repository path |
+| --- | --- |
+| Movie dataset 1 | [`data/raw/data.csv`](data/raw/data.csv) |
+| Movie dataset 2 | [`data/raw/data45.csv`](data/raw/data45.csv) · Git LFS |
+| TMDB movie dataset | [`data/raw/TMDB_movie_dataset_v11.csv`](data/raw/TMDB_movie_dataset_v11.csv) · Git LFS |
+| Movie dataset 4 | [`data/raw/data_ML.csv`](data/raw/data_ML.csv) |
 
-## Run locally
+## Run the notebook
 
-Use Python 3.13, the version used for the saved notebook results. From the repository root:
+Install Git LFS and use the repository's Python 3.13 environment. From the repository root, run:
 
 ```bash
-python -m venv .venv
-```
-
-Activate the environment with `.\.venv\Scripts\Activate.ps1` on Windows PowerShell or `source .venv/bin/activate` on macOS or Linux. Then run:
-
-```bash
+git lfs install
+git lfs pull
 python -m pip install -r requirements.txt
 jupyter lab
 ```
 
-The repository includes [the input CSV](data/movies_selected_columns.csv). See [the data notes](data/README.md) for its schema. Open [the notebook](notebooks/Movie_Revenue_Preprocessing_and_XGBoost.ipynb), select the environment's Python kernel, and run all cells in order. Grid search and cross-validation may take several minutes.
+Open [`notebooks/full.ipynb`](notebooks/full.ipynb), select the Python environment where the dependencies are installed, and run the cells from top to bottom. This order matters because the notebook saves and later reloads the intermediate CSV. Git LFS downloads the two tracked datasets in place of their pointer files.
 
-## Workflow
+## Preparation steps
 
-1. Validate and clean the movie dataset, then split the retained rows into 14,716 training films and 3,679 test films.
-2. Prepare numeric and categorical features and encode keywords and overviews with TF-IDF. The pipeline fits its preprocessing within each cross-validation fold.
-3. Tune XGBoost with `GridSearchCV` over three parameter combinations and three folds. Compare the tuned baseline with text feature selection, then test the addition of release weekday.
-4. Select the final configuration by mean validation RMSE and report its performance on the held-out test films.
+1. Read and inspect the four source CSVs, then align column names such as IMDb identifiers, ratings, and directors.
+2. Convert movie IDs, budget, revenue, and runtime to numeric values. Treat blank strings and zeros in budget, revenue, and runtime as missing, and remove rows with invalid IDs.
+3. Concatenate the sources in the order shown above. Group by movie ID and keep the first available value for each column. Remove merged rows without revenue or budget.
+4. Check and remove duplicate titles and original titles, then save the intermediate dataset.
+5. Parse genres, keywords, and production companies from JSON or comma-separated strings into lists, inspect missing values, and export the prepared dataset.
 
-## Saved results
+## Generated outputs
 
-The source dataset contains 18,513 films and 14 columns. The selected XGBoost pipeline uses text feature selection and release weekday. The tuned model uses 300 trees, a maximum depth of 6, and a learning rate of 0.03.
+| Output | Contents |
+| --- | --- |
+| `data/full_data.csv` | Merged dataset after filtering and deduplication. The notebook reloads this file for the final cleaning steps. |
+| `data/data_full_pro_max.csv` | Prepared dataset after normalizing the list fields. |
 
-| Metric | Value |
-| --- | ---: |
-| Mean cross-validation RMSE (log revenue) | 2.374189 |
-| Test MSE (log revenue) | 5.0253 |
-| Test RMSE (log revenue) | 2.2417 |
-| Test R² (log revenue) | 0.8632 |
-| Test MAE (USD) | $25,946,872 |
-
-The comparisons in the notebook use variants of XGBoost. The release-weekday variant lowered test MAE and slightly increased test RMSE. Audience signals are available after release, so the model is intended for post-release estimates.
+The notebook generates these CSVs locally. Both output files are ignored by Git.
